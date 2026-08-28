@@ -6,20 +6,25 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# FetchContent module is used to download and make available external content
-include(FetchContent)
-FetchContent_Declare(
-    SDL3
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG        release-3.4.14   # or a newer 3.x tag
-    GIT_SHALLOW    TRUE
-)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
 
-# Force static build of SDL3
-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL_STATIC ON CACHE BOOL "" FORCE)
+if(MSVC)
+    add_compile_options(/W4)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-FetchContent_MakeAvailable(SDL3)
+# ----------------------------------------------------
+list(APPEND CMAKE_PREFIX_PATH
+     "${CMAKE_SOURCE_DIR}/external/mac/sdl3_i"
+     "${CMAKE_SOURCE_DIR}/external/mac/spdlog_i")
+
+find_package(SDL3 REQUIRED CONFIG)
+
+find_package(spdlog REQUIRED CONFIG)
+
 
 # Add the lessons_src subdirectory to the build
 add_subdirectory(lessons_src)
